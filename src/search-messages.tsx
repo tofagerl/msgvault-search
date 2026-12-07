@@ -1,4 +1,4 @@
-import { Action, ActionPanel, Icon, List, open, showToast, Toast } from "@raycast/api";
+import { Action, ActionPanel, getPreferenceValues, Icon, List, open, showToast, Toast } from "@raycast/api";
 import { useExec } from "@raycast/utils";
 import { execFile } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { useState } from "react";
 
-// Raycast does not inherit the shell PATH, so call the Homebrew binary directly.
-const MSGVAULT = "/opt/homebrew/bin/msgvault";
+// Raycast does not inherit the shell PATH, so the binary is configured by absolute path.
+const { msgvaultPath } = getPreferenceValues<Preferences>();
 
 type SearchResult = {
   id: number;
@@ -30,7 +30,7 @@ async function openAsEml(result: SearchResult) {
   const toast = await showToast({ style: Toast.Style.Animated, title: "Exporting message" });
   try {
     const file = join(tmpdir(), `msgvault-${result.id}.eml`);
-    await promisify(execFile)(MSGVAULT, ["export-eml", String(result.id), "-o", file]);
+    await promisify(execFile)(msgvaultPath, ["export-eml", String(result.id), "-o", file]);
     await open(file);
     await toast.hide();
   } catch (error) {
@@ -42,7 +42,7 @@ async function openAsEml(result: SearchResult) {
 
 export default function Command() {
   const [query, setQuery] = useState("");
-  const { isLoading, data } = useExec(MSGVAULT, ["search", query, "--json"], {
+  const { isLoading, data } = useExec(msgvaultPath, ["search", query, "--json"], {
     execute: query.trim().length > 0,
     keepPreviousData: true,
     parseOutput: ({ stdout }) => JSON.parse(stdout) as SearchResult[],

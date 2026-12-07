@@ -4,7 +4,7 @@
   "title": "Msgvault Search",
   "description": "Search the msgvault archive and open messages",
   "icon": "extension-icon.png",
-  "author": "tomfagerland",
+  "author": "tom_fagerland",
   "categories": [
     "Productivity"
   ],
@@ -18,16 +18,35 @@
     }
   ],
   "scripts": {
-    "build": "ray build -e dist",
-    "dev": "ray develop"
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "publish": "npx @raycast/api@latest publish"
   },
   "dependencies": {
     "@raycast/api": "^2.15.1",
     "@raycast/utils": "^2.3.3"
   },
   "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
-    "typescript": "^7.0.2"
-  }
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0"
+  },
+  "platforms": [
+    "macOS"
+  ],
+  "preferences": [
+    {
+      "name": "msgvaultPath",
+      "title": "msgvault Path",
+      "description": "Path to the msgvault binary",
+      "type": "textfield",
+      "required": false,
+      "default": "/opt/homebrew/bin/msgvault"
+    }
+  ]
 }
